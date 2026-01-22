@@ -1,0 +1,38 @@
+{% extends 'master.html' %}
+
+{% block content %}
+<h2>Your Basket</h2>
+
+{% if basket and basket.items.all %}
+    <div class="card shadow">
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in basket.items.all %}
+                    <tr>
+                        <td>{{ item.product.name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>${{ item.product.price }}</td>
+                        <td>${{ item.product.price|add:0 }}</td> </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="text-end">
+                <p class="h4">Status: <span class="badge bg-warning text-dark">{{ basket.status }}</span></p>
+                <a href="{% url 'product_list' %}" class="btn btn-secondary">Continue Shopping</a>
+                </div>
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-info">Your basket is empty.</div>
+    <a href="{% url 'product_list' %}" class="btn btn-primary">Go to Product List</a>
+{% endif %}
+{% endblock %}

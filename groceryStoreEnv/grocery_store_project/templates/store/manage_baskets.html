@@ -1,0 +1,61 @@
+{% extends 'master.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Order Management (Staff Only)</h2>
+
+    <div class="table-responsive shadow-sm card">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th>Items</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for basket in baskets %}
+                <tr>
+                    <td>#{{ basket.id }}</td>
+                    <td><strong>{{ basket.customer.username }}</strong></td>
+                    <td>{{ basket.created_at|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        <ul class="list-unstyled mb-0 small">
+                            {% for item in basket.items.all %}
+                                <li>{{ item.product.name }} (x{{ item.quantity }})</li>
+                            {% endfor %}
+                        </ul>
+                    </td>
+                    <td>
+                        {% if basket.status == 'Approved' %}
+                            <span class="badge bg-success">Approved</span>
+                        {% elif basket.status == 'Denied' %}
+                            <span class="badge bg-danger">Denied</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if basket.status == 'Pending' %}
+                            <a href="{% url 'change_basket_status' basket.id 'Approved' %}" 
+                               class="btn btn-sm btn-success">Approve</a>
+                            <a href="{% url 'change_basket_status' basket.id 'Denied' %}" 
+                               class="btn btn-sm btn-danger">Deny</a>
+                        {% else %}
+                            <span class="text-muted small">Processed</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">No orders found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
